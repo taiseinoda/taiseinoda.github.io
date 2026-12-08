@@ -372,12 +372,18 @@ function results() {
     '<tr><td>資産（' + N + '期目の株価で計算）</td><td><b>' + yen(tt.value) + '円</b></td></tr></table>' +
     '<h2>結果を提出してください</h2>' +
     '<ol><li>下のボタンを押して、結果の文字をコピーします。<br><button id="cp">結果の文字をコピー</button> <span id="cpmsg" class="note"></span></li>' +
-    '<li>Google フォームを開き、学籍番号を入れて、「結果の文字」の欄に貼り付けて送信します。</li></ol>' +
+    '<li>Google フォームを開き、<b>学籍番号</b>と、上の表の<b>予想の得点</b>・<b>資産</b>の数字を入れ、「<b>結果の文字</b>」の欄に貼り付けて送信します。</li></ol>' +
     '<p class="note">ボタンでコピーできないときは、下の枠を長押しして「すべて選択」→「コピー」してください。最初の行から最後の行（check=…）まで全部を貼り付けます。</p>' +
     '<textarea id="txt" readonly>' + esc(txt) + '</textarea>' +
-    '<p>提出が終わったら、スクリーンを見てください。クラス全体の結果を見ます。</p>';
+    '<p>提出が終わったら、スクリーンを見てください。クラス全体の結果を見ます。</p>' +
+    '<p style="margin-top:2em"><button id="again">もう一回やる</button> <span class="note">（新しい株価で始まります）</span></p>';
   drawStock(document.getElementById('chart-a'), 'a', N, false);
   drawStock(document.getElementById('chart-b'), 'b', N, false);
+  document.getElementById('again').onclick = function () {
+    if (!confirm('この結果は消えます。提出は終わりましたか？\n「OK」で最初からやり直します。')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = fresh(); save(); render(); window.scrollTo(0, 0);
+  };
   document.getElementById('cp').onclick = function () {
     var ta = document.getElementById('txt'), msg = document.getElementById('cpmsg');
     function done() { msg.textContent = 'コピーしました'; }
