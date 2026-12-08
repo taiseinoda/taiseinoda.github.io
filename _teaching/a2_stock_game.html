@@ -14,7 +14,7 @@
   - 最初に過去20期分を見せる（Afrouzi ほか 2023 は過去40個を見せてから予想させた）。
   - 予想するのは株価でなく「次の期の値上がり率」。値上がり率は持続性0（独立）の数列なので、
     Afrouzi ほかで過剰反応が一番強かった場合にあたる。直前の値上がり率に予想が引っ張られるか（傾き）を集計で見る。
-  - 売買のルールは前の版と同じ。最後に CSV（またはコピーした文字）を Google フォームで提出。
+  - 売買のルールは前の版と同じ。最後に結果の文字をコピーし、Google フォームに貼り付けて提出。
   - 集計：scripts/hoko_a2_backup_tally.py（版 a2-solo-2）
 -->
 <style>
@@ -371,22 +371,13 @@ function results() {
     '<table class="r"><tr><td>予想の得点（' + N + '回の合計、満点' + (N * 20) + '点）</td><td><b>' + tt.pts + '点</b></td></tr>' +
     '<tr><td>資産（' + N + '期目の株価で計算）</td><td><b>' + yen(tt.value) + '円</b></td></tr></table>' +
     '<h2>結果を提出してください</h2>' +
-    '<p>次のどちらかの方法で、Google フォームから提出します。</p>' +
-    '<p><b>方法1：ファイルで出す</b><br><button id="dl">結果のファイルを保存</button></p>' +
-    '<p class="note">保存したファイル（a2_' + S.id + '.csv）を、フォームのファイルの欄にアップロードします。</p>' +
-    '<p><b>方法2：文字で出す</b><br><button id="cp" class="sub">結果の文字をコピー</button> <span id="cpmsg" class="note"></span></p>' +
-    '<p class="note">コピーした文字を、フォームの「結果の文字」の欄に貼り付けます。</p>' +
+    '<ol><li>下のボタンを押して、結果の文字をコピーします。<br><button id="cp">結果の文字をコピー</button> <span id="cpmsg" class="note"></span></li>' +
+    '<li>Google フォームを開き、学籍番号を入れて、「結果の文字」の欄に貼り付けて送信します。</li></ol>' +
+    '<p class="note">ボタンでコピーできないときは、下の枠を長押しして「すべて選択」→「コピー」してください。最初の行から最後の行（check=…）まで全部を貼り付けます。</p>' +
     '<textarea id="txt" readonly>' + esc(txt) + '</textarea>' +
-    '<p class="note">あなたの番号：<b>' + S.id + '</b></p>' +
     '<p>提出が終わったら、スクリーンを見てください。クラス全体の結果を見ます。</p>';
   drawStock(document.getElementById('chart-a'), 'a', N, false);
   drawStock(document.getElementById('chart-b'), 'b', N, false);
-  document.getElementById('dl').onclick = function () {
-    var blob = new Blob(['﻿' + txt], { type: 'text/csv' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'a2_' + S.id + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-  };
   document.getElementById('cp').onclick = function () {
     var ta = document.getElementById('txt'), msg = document.getElementById('cpmsg');
     function done() { msg.textContent = 'コピーしました'; }

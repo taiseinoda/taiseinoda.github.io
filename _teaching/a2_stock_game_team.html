@@ -11,7 +11,7 @@
   ルールは個人版（a2_stock_game.html）と同じ。株価は別（C社・D社、seed 61878、平均0・標準偏差5%の乱数）。
     C社：序盤に下がり（4期目 843円）、その後に戻る（10期目 1,049円）
     D社：序盤に上がり（4期目 1,150円）、6期目に−13%、その後も下がる（10期目 773円）
-  話し合いの記録は紙のワークシート（scripts/make_hoko_a2_team_sheet.py）に書く。最後に CSV で保存（または文字をコピー）し、Google フォームで提出。
+  話し合いの記録は紙のワークシート（scripts/make_hoko_a2_team_sheet.py）に書く。最後に結果の文字をコピーし、Google フォームに貼り付けて提出。
   集計：scripts/hoko_a2_backup_tally.py（個人版とは別に実行する）
 -->
 <style>
@@ -314,24 +314,16 @@ function results() {
     '<table class="r"><tr><td>予想の得点（' + N + '回の合計、満点' + (N * 20) + '点）</td><td><b>' + tt.pts + '点</b></td></tr>' +
     '<tr><td>資産（' + N + '期目の株価で計算）</td><td><b>' + yen(tt.value) + '円</b></td></tr></table>' +
     '<h2>結果を提出してください</h2>' +
-    '<p>次のどちらかの方法で、Google フォームから提出します。</p>' +
-    '<p><b>方法1：ファイルで出す</b><br><button id="dl">結果のファイルを保存</button></p>' +
-    '<p class="note">保存したファイル（a2team_' + S.id + '.csv）を、フォームのファイルの欄にアップロードします。</p>' +
-    '<p><b>方法2：文字で出す</b>（ファイルの保存がうまくいかないとき）<br><button id="cp" class="sub">結果の文字をコピー</button> <span id="cpmsg" class="note"></span></p>' +
-    '<p class="note">コピーした文字を、フォームの「結果の文字」の欄に貼り付けます。</p>' +
+    '<ol><li>下のボタンを押して、結果の文字をコピーします。<br><button id="cp">結果の文字をコピー</button> <span id="cpmsg" class="note"></span></li>' +
+    '<li>Google フォームを開き、チーム番号とメンバー全員の学籍番号を入れて、「結果の文字」の欄に貼り付けて送信します。</li></ol>' +
+    '<p class="note">ボタンでコピーできないときは、下の枠を長押しして「すべて選択」→「コピー」してください。最初の行から最後の行（check=…）まで全部を貼り付けます。</p>' +
     '<textarea id="txt" readonly>' + esc(txt) + '</textarea>' +
-    '<p class="note">チーム ' + S.team + '　／　結果のコード：<b>' + S.id + '</b>（ワークシートの一番上とフォームに書く）</p>' +
+    '<p class="note">チーム ' + S.team + '　／　結果のコード：<b>' + S.id + '</b>（ワークシートの一番上に書く）</p>' +
     '<h2>振り返り（チームで話す）</h2><ul><li>予想は、直前の動きにどのくらい引きずられましたか。</li>' +
     '<li>値上がりした株と値下がりした株で、売るかどうかの決め方は同じでしたか。</li>' +
     '<li>さっきの個人のゲームと比べて、決め方は変わりましたか。</li></ul>' +
     '<p>提出が終わったら、スクリーンを見てください。</p>';
   charts(N, false);
-  document.getElementById('dl').onclick = function () {
-    var blob = new Blob(['﻿' + txt], { type: 'text/csv' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'a2team_' + S.id + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-  };
   document.getElementById('cp').onclick = function () {
     var ta = document.getElementById('txt'), msg = document.getElementById('cpmsg');
     function done() { msg.textContent = 'コピーしました'; }
