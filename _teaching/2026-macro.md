@@ -12,6 +12,8 @@ location: ""
 [Short Term Fluctuation](day5_survival_game_1.html)
 [Stock Price Experiment](a2_stock_game.html)
 [Stock Price Experiment2](a2_stock_game_team.html)
+[Analyst](d5_analyst_game.html)
+[Dice](d5_teacher_dice.html)
 
 
 Do files and sample dataset for this course are available in [here](https://github.com/taiseinoda/StataWorkshop).
