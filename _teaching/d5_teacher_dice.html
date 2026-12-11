@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【教員用】サイコロの目とリターン</title>
+<!--
+  Day 5 アナリストと投資家のゲーム：教員用（学生に配らない）。2026-12-10 作成。
+  ラウンドを選び、A社・B社・C社のサイコロの目を入れると、各社のリターンを大きく表示する（黒板に書き写す、またはスクリーンに映す）。
+  「種明かし」で全ラウンドの分布と期待値を表示する。
+  分布は packet/day05/Day5_ゲーム設計_アナリストと投資家.md の表と同じ（2026-12-10 にシャッフルした版）。表を変えたら TBL も直す。
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; color: #222; background: #fff; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.3rem; margin: 6px 0 12px; }
+  .rounds button { font-size: 1.1rem; padding: 8px 16px; margin: 0 6px 8px 0; border: 1px solid #0d6efd; background: #fff; color: #0d6efd; border-radius: 6px; cursor: pointer; }
+  .rounds button.on { background: #0d6efd; color: #fff; }
+  .dice { display: flex; gap: 18px; margin: 12px 0; flex-wrap: wrap; }
+  .dice div { font-size: 1.3rem; font-weight: bold; }
+  .dice input { font-size: 1.6rem; width: 3.2em; padding: 4px 8px; text-align: center; margin-left: 6px; }
+  button.go { font-size: 1.1rem; padding: 9px 20px; background: #0d6efd; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  button.sub { font-size: 0.95rem; padding: 7px 14px; background: #6c757d; color: #fff; border: 0; border-radius: 6px; cursor: pointer; margin-left: 8px; }
+  .out { display: flex; gap: 16px; margin: 18px 0; flex-wrap: wrap; }
+  .co { flex: 1; min-width: 220px; border: 2px solid #dde2e6; border-radius: 10px; padding: 12px; text-align: center; }
+  .co .n { font-size: 1.6rem; font-weight: bold; }
+  .co .d { font-size: 1.1rem; color: #555; }
+  .co .r { font-size: 4rem; font-weight: bold; line-height: 1.2; }
+  .plus { color: #c62828; } .minus { color: #1565c0; }
+  .err { color: #b00020; font-weight: bold; }
+  table { border-collapse: collapse; margin: 8px 0 18px; font-size: 1.05rem; }
+  td, th { border: 1px solid #ccc; padding: 5px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .hit { background: #fff3c4; font-weight: bold; }
+  #reveal { display: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>【教員用】サイコロの目とリターン</h1>
+<div class="rounds" id="rounds"></div>
+<div class="dice">
+  <div>A社の目<input id="dA" inputmode="numeric" maxlength="1"></div>
+  <div>B社の目<input id="dB" inputmode="numeric" maxlength="1"></div>
+  <div>C社の目<input id="dC" inputmode="numeric" maxlength="1"></div>
+</div>
+<button class="go" onclick="show()">リターンを出す</button><button class="sub" onclick="clearAll()">消す</button>
+<span id="e" class="err"></span>
+<div class="out" id="out"></div>
+<p><button class="sub" style="margin-left:0" onclick="toggleReveal()">種明かし（全ラウンドの分布）を表示／隠す</button></p>
+<div id="reveal"></div>
+</main>
+<script>
+var TBL = {"0":{"A":[20,-10,30,0,10,10],"B":[0,10,-10,10,-20,20],"C":[0,-10,20,-20,-30,10]},"1":{"A":[10,-30,20,20,-60,10],"B":[-10,-10,60,10,-10,0],"C":[30,10,-10,0,10,20]},"2":{"A":[20,10,0,30,40,-20],"B":[-10,0,10,0,5,-5],"C":[0,-10,30,-20,-40,10]},"3":{"A":[25,-40,10,-50,15,10],"B":[0,10,20,20,0,10],"C":[-30,-10,10,30,0,-30]}};
+var NAMES = ['練習', 'ラウンド1', 'ラウンド2', 'ラウンド3'], CO = ['A', 'B', 'C'];
+var rd = 0, last = null;
+function $(id) { return document.getElementById(id); }
+function half(t) { return String(t).trim().replace(/[０-９]/g, function (x) { return String.fromCharCode(x.charCodeAt(0) - 0xFEE0); }); }
+function fmt(x) { return (x > 0 ? '+' : '') + x + '%'; }
+function cls(x) { return x > 0 ? 'plus' : (x < 0 ? 'minus' : ''); }
+function drawRounds() {
+  $('rounds').innerHTML = NAMES.map(function (n, i) { return '<button class="' + (i === rd ? 'on' : '') + '" onclick="pick(' + i + ')">' + n + '</button>'; }).join('');
+}
+function pick(i) { rd = i; drawRounds(); clearAll(); }
+function clearAll() { CO.forEach(function (c) { $('d' + c).value = ''; }); $('out').innerHTML = ''; $('e').textContent = ''; last = null; drawReveal(); $('dA').focus(); }
+function show() {
+  var d = {}, bad = false;
+  CO.forEach(function (c) { var t = half($('d' + c).value); if (!/^[1-6]$/.test(t)) bad = true; else d[c] = parseInt(t, 10); });
+  if (bad) { $('e').textContent = '3社とも、1〜6の目を入れてください。'; return; }
+  $('e').textContent = ''; last = d;
+  $('out').innerHTML = CO.map(function (c) {
+    var r = TBL[String(rd)][c][d[c] - 1];
+    return '<div class="co"><div class="n">' + c + '社</div><div class="d">' + NAMES[rd] + '・目 ' + d[c] + '</div><div class="r ' + cls(r) + '">' + fmt(r) + '</div></div>';
+  }).join('');
+  drawReveal();
+}
+function drawReveal() {
+  var h = '';
+  for (var i = 0; i < 4; i++) {
+    h += '<h2>' + NAMES[i] + '</h2><table><tr><th>会社</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>期待値</th></tr>';
+    CO.forEach(function (c) {
+      var v = TBL[String(i)][c], m = v.reduce(function (a, b) { return a + b; }, 0) / 6;
+      h += '<tr><td>' + c + '社</td>' + v.map(function (x, k) { var hit = (i === rd && last && last[c] === k + 1) ? ' hit' : ''; return '<td class="' + cls(x) + hit + '">' + fmt(x) + '</td>'; }).join('') +
+        '<td class="' + cls(m) + '"><b>' + fmt(Math.round(m * 10) / 10) + '</b></td></tr>';
+    });
+    h += '</table>';
+  }
+  $('reveal').innerHTML = h;
+}
+function toggleReveal() { var r = $('reveal'); r.style.display = r.style.display === 'block' ? 'none' : 'block'; }
+CO.forEach(function (c, k) { $('d' + c).addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { if (k < 2) $('d' + CO[k + 1]).focus(); else show(); } }); });
+drawRounds(); drawReveal();
+</script>
+</body>
+</html>
